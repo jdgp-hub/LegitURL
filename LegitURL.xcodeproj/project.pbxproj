@@ -58,6 +58,8 @@
 		24B892082DEA083800157408 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		24F49ED72DC329AF0028FC51 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		24FA8B542DCF80D10037DAAC /* LICENSE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = LICENSE.md; sourceTree = "<group>"; };
+		FB79E9CF2F9B970600EC3DB1 /* LOG.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = LOG.md; sourceTree = "<group>"; };
+		FB79E9D02F9B970600EC3DB1 /* PROJECT_MAP.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = PROJECT_MAP.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -160,6 +162,8 @@
 		249557072D86D6EC0094E1D8 = {
 			isa = PBXGroup;
 			children = (
+				FB79E9CF2F9B970600EC3DB1 /* LOG.md */,
+				FB79E9D02F9B970600EC3DB1 /* PROJECT_MAP.md */,
 				2417C6BC2DEF6B3700564F09 /* Examples */,
 				2481AD342DDF32CB0069ADB8 /* LegitURL.entitlements */,
 				2481AD322DDF101B0069ADB8 /* Info.plist */,

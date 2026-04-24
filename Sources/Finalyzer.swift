@@ -1,7 +1,7 @@
 struct Finalyzer {
     static func computeFinalScore(for urlInfos: [URLInfo]) -> Int {
         let warnings = urlInfos.flatMap { $0.warnings }
-        
+
         let totalPenalty = warnings.map { $0.penalty }.reduce(0, +)
         #if DEBUG
 //        let penaltyDetails = warnings.map { "Source: \($0.source) - Penalty: \($0.penalty) - Message: \($0.message)" }
@@ -19,6 +19,20 @@ struct Finalyzer {
     }
 
     static func finalizeAnalysis() {
+        inferSummaryAndSpecialFlags()
+        aggregateFinalScore()
+        prepareWarningGroups()
+        generateHTMLReport()
+        generateJSONReports()
+        markAnalysisCompleted()
+    }
+
+    private static func inferSummaryAndSpecialFlags() {
+        let specialFlags = inferSummary()
+        URLQueue.shared.legitScore.specialFlag = specialFlags
+    }
+
+    private static func inferSummary() -> SpecialFlags {
         // Check for critical warnings first
         let criticalWarnings = URLQueue.shared.offlineQueue
             .flatMap { $0.warnings }
@@ -38,26 +52,33 @@ struct Finalyzer {
             }
         }
 
-        URLQueue.shared.legitScore.specialFlag = specialFlags
-        
+        return specialFlags
+    }
+
+    private static func aggregateFinalScore() {
         let finalScore = computeFinalScore(for: URLQueue.shared.offlineQueue)
         URLQueue.shared.legitScore.score = finalScore
-        
+    }
+
+    private static func prepareWarningGroups() {
         let grouped = groupWarningsByDomainAndSource(from: URLQueue.shared.offlineQueue.flatMap { $0.warnings })
         URLQueue.shared.groupedWarnings = grouped
-        
+    }
+
+    private static func generateHTMLReport() {
         //generate HTML report
         URLQueue.shared.generateAndStoreHTMLReport()
-        
-        
+    }
+
+    private static func generateJSONReports() {
         do {
             //change logic !
             let jsonDataBrief = try generateLLMJson(from: URLQueue.shared, brief: true)
             // jason
             let jsdonFullReport = try generateLLMJson(from: URLQueue.shared, brief: false)
-            
+
             for json in jsonDataBrief {
-                
+
                 if let jsonDataBrief = String(data: json, encoding: .utf8) {
 //                    print("size: ", jsonString)
                     URLQueue.shared.jsonDataForUserLLModelBrief = jsonDataBrief
@@ -67,9 +88,9 @@ struct Finalyzer {
                     URLQueue.shared.internalErrorMessages.append("Failed to convert JSON data to UTF-8 string.")
                 }
             }
-            
+
             for json in jsdonFullReport {
-                
+
                 if let jsonDataBrief = String(data: json, encoding: .utf8) {
 //                    print("size: ", jsonString)
                     URLQueue.shared.jsonDataForUserLLModel = jsonDataBrief
@@ -80,23 +101,25 @@ struct Finalyzer {
 
                 }
             }
-            
+
         } catch {
             let errorMessage = "Internal error during JSON generation: \(error.localizedDescription)"
 //            print(errorMessage)
             URLQueue.shared.internalErrorMessages.append(errorMessage)
             // global
-            URLQueue.shared.legitScore.analysisCompleted = true
+            markAnalysisCompleted()
         }
-        
-        //global
+    }
+
+    private static func markAnalysisCompleted() {
+        // global
         URLQueue.shared.legitScore.analysisCompleted = true
     }
-    
-    
-    
-    
-    
+
+
+
+
+
     //MARK: PReparung the warning grouping for the view
     static func groupWarningsByDomainAndSource(from warnings: [SecurityWarning]) -> [WarningDomainGroup] {
         var domainGroups: [String: [SecurityWarning]] = [:]
@@ -119,7 +142,7 @@ struct Finalyzer {
             let preferredSourceOrder: [SecurityWarning.SourceType] = [
                 .host, .path, .query, .fragment, .responseCode, .cookie, .body, .tls, .header, .redirect , .getError
             ]
-            
+
             let sourceGroups: [WarningSourceGroup] = preferredSourceOrder.compactMap { preferred in
                 let matchingSources = groupedBySource.keys.filter { $0.normalizedType == preferred }
 

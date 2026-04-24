@@ -16,3 +16,11 @@
 - Removed the legacy redirect `type` integer from the internal helper call path and replaced it with a local `DiscoveredURLKind` for call-site clarity without changing behavior.
 - Preserved scoring, report generation, UI bindings, `URLQueue.shared`, finalization behavior, fetch failure behavior, and successful online-analysis queue flag behavior.
 - Validation: `swiftc -parse Sources/AnalysisEngine.swift` passed and `git diff --check -- Sources/AnalysisEngine.swift` passed. `xcodebuild -list -project LegitURL.xcodeproj` remains blocked because the active developer directory is `/Library/Developer/CommandLineTools`, not full Xcode.
+
+## 2026-04-24 13:22:15 WEST
+
+- Refactored `Sources/Finalyzer.swift` for readability only by mechanically separating `finalizeAnalysis()` into helper steps for summary/special-flag inference, score aggregation, warning grouping, HTML generation, JSON generation, and completion flag update.
+- Kept the public API unchanged: `computeFinalScore(for:)`, `finalizeAnalysis()`, and `groupWarningsByDomainAndSource(from:)` remain available with the same signatures.
+- Preserved score behavior, penalties, summary wording, HTML report generation, JSON schema, JSON error handling, grouped warning behavior, and completion flag behavior.
+- Did not add warning deduplication or alter finalization order.
+- Validation: `swiftc -parse Sources/Finalyzer.swift` passed and `git diff --check -- Sources/Finalyzer.swift` passed. `xcodebuild -list -project LegitURL.xcodeproj` remains blocked because the active developer directory is `/Library/Developer/CommandLineTools`, not full Xcode.
